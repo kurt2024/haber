@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PulseFeed — Kültür, Bilim & Teknoloji</title>
+  <style>
+    :root {
+      --bg-app: #0b0f17;
+      --bg-surface: #131a26;
+      --bg-surface-2: #1a2334;
+      --bg-glass: rgba(11, 15, 23, 0.88);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --success: #22c55e;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --nav-height: 66px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", Inter, sans-serif;
+      user-select: none;
+    }
+
+    /* Android telefon gövde oranı (geniş ekranlarda merkezde 9:19.5 çerçeve) */
+    .device-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-app);
+      box-shadow: 0 0 0 1px var(--border-subtle);
+      overflow: hidden;
+    }
+
+    @media (min-width: 540px) and (min-height: 760px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top, #172236 0%, #06090f 75%);
+        padding: 14px;
+      }
+      .device-shell {
+        height: min(920px, calc(100dvh - 28px));
+        aspect-ratio: 9 / 19.5;
+        width: auto;
+        max-width: 100%;
+        border-radius: 34px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    header.app-header {
+      padding: calc(var(--safe-top) + 12px) 16px 10px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #ec4899);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #070b12;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      background: var(--bg-surface-2);
+    }
+
+    .icon-btn.notif-on {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 39px;
+      padding: 0 36px 0 36px;
+      border-radius: 13px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      background: var(--bg-surface-2);
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 14px;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 15px;
+      cursor: pointer;
+      display: none;
+      place-items: center;
+    }
+
+    .clear-search.visible {
+      display: grid;
+    }
+
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-app);
+      flex-shrink: 0;
+    }
+
+    .category-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip:active {
+      transform: scale(0.96);
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    .sync-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: rgba(19, 26, 38, 0.92);
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+      margin-right: 6px;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+
+    .sync-dot.syncing {
+      background: var(--accent);
+      animation: pulseDot 1s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .new-pill {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    main.feed-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 24px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    main.feed-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    main.feed-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 4px;
+    }
+
+    .section-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 11px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .pill-badge {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .hero-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 17px;
+      margin-bottom: 14px;
+      background: linear-gradient(145deg, #17253b 0%, #101724 55%, #1d162c 100%);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.16s ease;
+    }
+
+    .hero-card:active {
+      transform: scale(0.99);
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.18), transparent 60%);
+      pointer-events: none;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tag-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cat-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .cat-arkeoloji { color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+    .cat-tarih { color: #fb923c; border: 1px solid rgba(251, 146, 60, 0.3); }
+    .cat-bilim { color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); }
+    .cat-teknoloji { color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .cat-kultur { color: #f472b6; border: 1px solid rgba(244, 114, 182, 0.3); }
+
+    .fresh-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .read-time {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .hero-title {
+      font-size: 17.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0 0 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-summary {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin: 0 0 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      position: relative;
+      z-index: 1;
+    }
+
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .news-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .news-card:active {
+      transform: scale(0.985);
+      background: var(--bg-surface-2);
+    }
+
+    .news-card.read {
+      opacity: 0.78;
+    }
+
+    .news-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      line-height: 1.38;
+      margin: 0 0 6px;
+      color: var(--text-primary);
+    }
+
+    .news-excerpt {
+      font-size: 12.8px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+      margin: 0 0 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .bookmark-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: transform 0.14s ease, color 0.14s ease;
+    }
+
+    .bookmark-btn:active {
+      transform: scale(0.88);
+    }
+
+    .bookmark-btn.saved {
+      color: #fbbf24;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state .emoji {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+
+    nav.bottom-nav {
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s ease;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    .nav-dot {
+      position: absolute;
+      top: 7px;
+      right: calc(50% - 18px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #071019;
+      font-size: 10px;
+      font-weight: 800;
+      display: none;
+      place-items: center;
+    }
+
+    .nav-dot.show {
+      display: grid;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      background: var(--bg-surface);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle-wrap {
+      padding: 10px 0 6px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.35);
+    }
+
+    .sheet-body {
+      padding: 6px 20px 24px;
+      overflow-y: auto;
+      line-height: 1.65;
+      font-size: 14.5px;
+      color: #e2e8f0;
+    }
+
+    .sheet-title {
+      font-size: 19.5px;
+      font-weight: 700;
+      line-height: 1.32;
+      margin: 10px 0 12px;
+      color: #ffffff;
+    }
+
+    .sheet-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06101a;
+      border-color: transparent;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + var(--safe-bottom) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+      max-width: 90%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="device-shell" id="deviceShell">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo">P</div>
+          <div style="min-width:0;">
+            <div class="brand-title">PulseFeed</div>
+            <div class="brand-sub" id="statusSub">Canlı gündem senkronize ediliyor...</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="notifBtn" title="Bildirim İzni" aria-label="Bildirim İzni">🔔</button>
+          <button class="icon-btn" id="refreshBtn" title="Şimdi Güncelle" aria-label="Şimdi Güncelle">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="addNoteBtn" title="Yeni İçerik / Not Ekle" aria-label="Yeni Not Ekle">＋</button>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="searchInput" placeholder="Arkeoloji, tarih, bilim, app, müzik, sinema ara..." autocomplete="off" />
+        <button class="clear-search" id="clearSearchBtn" aria-label="Aramayı Temizle">✕</button>
+      </div>
+    </header>
+
+    <div class="category-bar" id="categoryBar" role="tablist" aria-label="Kategoriler"></div>
+
+    <main class="feed-scroll" id="feedScroll"></main>
+
+    <nav class="bottom-nav" aria-label="Alt Menü">
+      <button class="nav-item active" data-tab="feed" id="tabFeed">
+        <span class="nav-icon">📰</span>
+        <span>Akış</span>
+      </button>
+      <button class="nav-item" data-tab="saved" id="tabSaved">
+        <span class="nav-icon">🔖</span>
+        <span>Kaydedilen</span>
+        <span class="nav-dot" id="savedBadge">0</span>
+      </button>
+      <button class="nav-item" data-tab="brief" id="tabBrief">
+        <span class="nav-icon">⚡</span>
+        <span>Özet & Ayar</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Detay Okuma Bottom Sheet -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle-wrap" id="closeDetailHandle">
+        <div class="sheet-handle"></div>
+      </div>
+      <div class="sheet-body" id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- Yeni Not / Başlık Ekleme Modalı -->
+  <div class="modal-backdrop" id="formModal" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle-wrap" id="closeFormHandle">
+        <div class="sheet-handle"></div>
+      </div>
+      <div class="sheet-body">
+        <h3 style="margin: 6px 0 14px; font-size: 17px;">Kendi Akışına Not / Başlık Ekle</h3>
+        <form id="customItemForm">
+          <div class="form-group">
+            <label for="itemCategory">Kategori</label>
+            <select id="itemCategory" required>
+              <option value="arkeoloji">Arkeoloji</option>
+              <option value="tarih">Tarih</option>
+              <option value="bilim">Bilim</option>
+              <option value="teknoloji">Mobil Teknoloji & Aplikasyon</option>
+              <option value="kultur">Müzik & Sinema</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="itemTitle">Başlık</label>
+            <input type="text" id="itemTitle" placeholder="Örn: Yeni kazı raporu veya uygulama notu" required />
+          </div>
+          <div class="form-group">
+            <label for="itemSummary">Kısa Özet & Not</label>
+            <textarea id="itemSummary" rows="4" placeholder="Detay notunu veya takip etmek istediğin gelişmeyi yaz..." required></textarea>
+          </div>
+          <div class="sheet-actions">
+            <button type="button" class="btn btn-secondary" id="cancelFormBtn">Vazgeç</button>
+            <button type="submit" class="btn btn-primary">Akışa Ekle</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CATEGORIES = [
+      { id: "all", label: "Tümü", icon: "✨" },
+      { id: "arkeoloji", label: "Arkeoloji", icon: "🏺" },
+      { id: "tarih", label: "Tarih", icon: "📜" },
+      { id: "bilim", label: "Bilim", icon: "🔬" },
+      { id: "teknoloji", label: "Mobil & App", icon: "📱" },
+      { id: "kultur", label: "Müzik & Sinema", icon: "🎬" }
+    ];
+
+    const FEED_SOURCES = [
+      { category: "arkeoloji", catLabel: "Arkeoloji", source: "Arkeofili", rssUrl: "https://arkeofili.com/feed/" },
+      { category: "arkeoloji", catLabel: "Arkeoloji", source: "Archaeology Mag", rssUrl: "https://www.archaeology.org/feed/" },
+      { category: "tarih", catLabel: "Tarih", source: "World History", rssUrl: "https://www.worldhistory.org/rss/" },
+      { category: "bilim", catLabel: "Bilim", source: "Evrim Ağacı", rssUrl: "https://evrimagaci.org/rss.xml" },
+      { category: "bilim", catLabel: "Bilim", source: "ScienceDaily", rssUrl: "https://www.sciencedaily.com/rss/top/science.xml" },
+      { category: "teknoloji", catLabel: "Mobil & App", source: "Android Authority", rssUrl: "https://www.androidauthority.com/feed/" },
+      { category: "kultur", catLabel: "Müzik & Sinema", source: "IndieWire", rssUrl: "https://www.indiewire.com/feed/" }
+    ];
+
+    const INITIAL_ITEMS = [
+      {
+        id: "seed-arch-1",
+        category: "arkeoloji",
+        catLabel: "Arkeoloji",
+        title: "Jeofizik ve LiDAR Taramalarıyla Yüzey Altı Mimari İzlerin Haritalanması",
+        summary: "Kazı başlamadan önce manyetometri, GPR ve hava destekli LiDAR verileriyle sokak dokusu ve yapı temelleri santimetre hassasiyetinde modelleniyor.",
+        body: "Modern saha arkeolojisinde kazı öncesi uzaktan algılama ve jeofizik yöntemler, hem zaman hem de kültürel mirasın korunması açısından belirleyici hale geldi. Manyetometre ölçümleri toprak altındaki ısıl ve manyetik anomalileri ortaya çıkarırken, LiDAR yoğun bitki örtüsü altındaki teras, yol ve sur hatlarını görünür kılıyor.",
+        source: "Saha & Kazı Notları",
+        readTime: "3 dk okuma",
+        date: "Bugün",
+        link: "https://arkeofili.com/",
+        isNew: false
+      },
+      {
+        id: "seed-hist-1",
+        category: "tarih",
+        catLabel: "Tarih",
+        title: "Antik Ticaret Yolları ve Kıyı Limanlarının Ekonomik Ağ Etkisi",
+        summary: "Kıyı yerleşimleri ile iç Anadolu rotaları arasındaki bağlantılar yalnızca mal değil, teknik bilgi, ağırlık birimleri ve kültürel motif de taşıdı.",
+        body: "Tarihsel ticaret ağları incelendiğinde liman kentleri ile iç bölgeler arasındaki güzergâhların iki yönlü bir bilgi ve sermaye koridoru işlevi gördüğü görülür. Maden, tarım ürünü ve seramik hareketliliğinin yanı sıra standart ölçü sistemleri ve sikke dolaşımı bu hatlar üzerinden yayıldı.",
+        source: "Tarih Dosyası",
+        readTime: "4 dk okuma",
+        date: "Bugün",
+        link: "https://www.worldhistory.org/",
+        isNew: false
+      },
+      {
+        id: "seed-sci-1",
+        category: "bilim",
+        catLabel: "Bilim",
+        title: "Hücresel Enerji Metabolizması ve Mitokondriyal Uyum Mekanizmaları",
+        summary: "Sitrik asit döngüsü, oksidatif fosforilasyon ve substrat esnekliği, değişen enerji taleplerine karşı hücrenin adaptasyon kapasitesini belirliyor.",
+        body: "Hücresel düzeyde enerji üretimi; glikoliz, pirüvat dehidrogenaz yolu, TCA döngüsü ve elektron taşıma zincirinin koordineli çalışmasına dayanır. Beslenme durumu, oksijen kullanımı ve metabolik stres altında substrat tercihleri değişir.",
+        source: "Bilim Bülteni",
+        readTime: "4 dk okuma",
+        date: "Bugün",
+        link: "https://evrimagaci.org/",
+        isNew: false
+      },
+      {
+        id: "seed-tech-1",
+        category: "teknoloji",
+        catLabel: "Mobil & App",
+        title: "Android WebView, Capacitor ve Tek Dosyalı PWA Mimarisinde Akıcı Performans",
+        summary: "Güvenli alan (safe-area) uyumu, çevrimdışı yerel önbellek ve hafif arayüzlerle mobil uygulamalar hızlı açılıyor ve pil tüketimini düşük tutuyor.",
+        body: "Android üzerinde hafif ve odaklı uygulamalar geliştirirken gereksiz bağımlılıklardan kaçınmak açılış hızını ve pil verimliliğini ciddi biçimde artırır. Tek sayfalık HTML/CSS/JS yapısını Capacitor veya modern tarayıcı kabuğuyla birleştirdiğinde yerel depolama ve bildirim akışı tek tabandan yönetilebilir.",
+        source: "Mobil Lab",
+        readTime: "3 dk okuma",
+        date: "Bugün",
+        link: "https://www.androidauthority.com/",
+        isNew: false
+      },
+      {
+        id: "seed-cult-1",
+        category: "kultur",
+        catLabel: "Müzik & Sinema",
+        title: "Sinema ve Hikâye Anlatımında Akustik Doku, Dinamik Sessizlik ve Renk Sıcaklığı",
+        summary: "Görselde sıcak ton geçişleri ile seste dinamik aralık ve sade enstrümantasyon birleştiğinde sahnenin duygusal etkisi güçleniyor.",
+        body: "Kısa film, belgesel veya dikey anlatı videolarında izleyiciyi tutan temel unsurlardan biri görüntü ve sesin birbirini tamamlamasıdır. Sıcak analog renk paletleri samimi bir atmosfer kurarken, müzikte akustik dokular ve sakin dinamik geçişler sahneyi destekler.",
+        source: "Ekran & Ses",
+        readTime: "3 dk okuma",
+        date: "Bugün",
+        link: "https://www.indiewire.com/",
+        isNew: false
+      }
+    ];
+
+    const STORAGE_KEY = "pulsefeed_live_android_v2";
+    const AUTO_REFRESH_MS = 15 * 60 * 1000;
+
+    let state = loadState();
+    let activeCategory = "all";
+    let activeTab = "feed";
+    let searchQuery = "";
+    let currentModalItemId = null;
+    let isSyncing = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : [...INITIAL_ITEMS],
+            savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
+            readIds: Array.isArray(parsed.readIds) ? parsed.readIds : [],
+            lastSync: parsed.lastSync || null,
+            lastSourceStatus: parsed.lastSourceStatus || "Başlangıç verisi hazır",
+            newCount: typeof parsed.newCount === "number" ? parsed.newCount : 0
+          };
+        }
+      } catch (e) {
+        console.warn("Storage okunamadı:", e);
+      }
+      return {
+        items: [...INITIAL_ITEMS],
+        savedIds: [],
+        readIds: [],
+        lastSync: null,
+        lastSourceStatus: "Başlangıç verisi hazır",
+        newCount: 0
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Storage kaydedilemedi:", e);
+      }
+      updateSavedBadge();
+      updateHeaderStatus();
+      updateNotifButton();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function updateSavedBadge() {
+      const badge = document.getElementById("savedBadge");
+      const count = state.savedIds.length;
+      badge.textContent = count;
+      badge.classList.toggle("show", count > 0);
+    }
+
+    function updateNotifButton() {
+      const btn = document.getElementById("notifBtn");
+      if (!("Notification" in window)) {
+        btn.style.opacity = "0.5";
+        return;
+      }
+      btn.classList.toggle("notif-on", Notification.permission === "granted");
+      btn.title = Notification.permission === "granted" ? "Bildirimler Açık" : "Bildirim İzni Ver";
+    }
+
+    function updateHeaderStatus() {
+      const sub = document.getElementById("statusSub");
+      if (isSyncing) {
+        sub.textContent = "Canlı kaynaklar güncelleniyor...";
+        return;
+      }
+      if (state.lastSync) {
+        const d = new Date(state.lastSync);
+        const hm = d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        sub.textContent = `Son güncelleme: ${hm} · ${state.lastSourceStatus}`;
+      } else {
+        sub.textContent = "6 alanda güncel akış";
+      }
+    }
+
+    function stripHtml(html = "") {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim();
+    }
+
+    function estimateReadTime(text = "") {
+      const words = text.trim().split(/\s+/).filter(Boolean).length;
+      const mins = Math.max(2, Math.round(words / 180));
+      return `${mins} dk okuma`;
+    }
+
+    function formatPubDate(dateStr) {
+      if (!dateStr) return "Bugün";
+      const parsed = new Date(dateStr);
+      if (Number.isNaN(parsed.getTime())) return "Bugün";
+      const now = new Date();
+      const sameDay = parsed.toDateString() === now.toDateString();
+      if (sameDay) {
+        return parsed.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      }
+      return parsed.toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+    }
+
+    function makeSlugId(category, title) {
+      const clean = title.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, "-").slice(0, 42);
+      return `${category}-${clean}`;
+    }
+
+    async function fetchSingleRss(srcObj) {
+      const proxyUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(srcObj.rssUrl)}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 7000);
+      try {
+        const res = await fetch(proxyUrl, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return [];
+        const data = await res.json();
+        if (!data || !Array.isArray(data.items)) return [];
+
+        return data.items.slice(0, 4).map(entry => {
+          const title = stripHtml(entry.title || "");
+          const rawBody = stripHtml(entry.description || entry.content || "");
+          const summary = rawBody.length > 175 ? rawBody.slice(0, 172).trim() + "..." : (rawBody || `${srcObj.catLabel} gündeminde yeni gelişme.`);
+          const body = rawBody || summary;
+          return {
+            id: makeSlugId(srcObj.category, title || entry.link || Math.random().toString()),
+            category: srcObj.category,
+            catLabel: srcObj.catLabel,
+            title: title || `${srcObj.catLabel} Güncellemesi`,
+            summary,
+            body,
+            source: srcObj.source,
+            readTime: estimateReadTime(body),
+            date: formatPubDate(entry.pubDate),
+            link: entry.link || "",
+            isNew: true
+          };
+        }).filter(x => x.title.length > 4);
+      } catch (_) {
+        clearTimeout(timer);
+        return [];
+      }
+    }
+
+    function triggerBrowserNotification(addedItems) {
+      if (!addedItems.length || !("Notification" in window)) return;
+      if (Notification.permission !== "granted") return;
+      try {
+        const top = addedItems[0];
+        const bodyText = addedItems.length > 1
+          ? `${addedItems.length} yeni haber eklendi: ${top.title}`
+          : `${top.catLabel}: ${top.title}`;
+        new Notification("PulseFeed · Yeni Haberler", {
+          body: bodyText,
+          tag: "pulsefeed-daily-updates"
+        });
+      } catch (_) {}
+    }
+
+    async function syncLiveFeeds(manual = false) {
+      if (isSyncing) return;
+      isSyncing = true;
+      updateHeaderStatus();
+      renderView();
+
+      const refreshBtn = document.getElementById("refreshBtn");
+      refreshBtn.classList.add("spinning");
+
+      const results = await Promise.all(FEED_SOURCES.map(fetchSingleRss));
+      const fetched = results.flat();
+
+      const existingIds = new Set(state.items.map(i => i.id));
+      const existingTitles = new Set(state.items.map(i => i.title.toLowerCase()));
+      const newlyAdded = [];
+
+      for (const item of fetched) {
+        const normTitle = item.title.toLowerCase();
+        if (!existingIds.has(item.id) && !existingTitles.has(normTitle)) {
+          existingIds.add(item.id);
+          existingTitles.add(normTitle);
+          newlyAdded.push(item);
+        }
+      }
+
+      const activeSourcesCount = results.filter(arr => arr.length > 0).length;
+
+      if (newlyAdded.length > 0) {
+        state.items = [...newlyAdded, ...state.items].slice(0, 60);
+        state.newCount = (state.newCount || 0) + newlyAdded.length;
+      }
+
+      state.lastSync = new Date().toISOString();
+      state.lastSourceStatus = activeSourcesCount > 0
+        ? `${activeSourcesCount}/${FEED_SOURCES.length} canlı kaynak aktif`
+        : "Yerel önbellek devrede";
+
+      isSyncing = false;
+      refreshBtn.classList.remove("spinning");
+      saveState();
+      renderView();
+
+      if (newlyAdded.length > 0) {
+        triggerBrowserNotification(newlyAdded);
+        if (manual) showToast(`${newlyAdded.length} yeni haber akışa eklendi`);
+      } else if (manual) {
+        showToast(activeSourcesCount > 0 ? "Güncel akış kontrol edildi" : "Bağlantı yok; önbellek gösteriliyor");
+      }
+    }
+
+    async function requestNotificationPermission() {
+      if (!("Notification" in window)) {
+        showToast("Bu cihaz/tarayıcı bildirim desteklemiyor");
+        return;
+      }
+      if (Notification.permission === "granted") {
+        showToast("Bildirimler zaten açık");
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        updateNotifButton();
+        if (perm === "granted") {
+          showToast("Yeni haber bildirimleri açıldı");
+          new Notification("PulseFeed Aktif", {
+            body: "Yeni haberler geldiğinde seni bilgilendireceğim."
+          });
+        } else {
+          showToast("Bildirim izni verilmedi");
+        }
+      } catch (_) {
+        showToast("Bildirim izni alınamadı");
+      }
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat.id === activeCategory;
+        return `<button class="chip ${isActive ? "active" : ""}" data-cat="${cat.id}" role="tab" aria-selected="${isActive}">
+          <span>${cat.icon}</span>
+          <span>${cat.label}</span>
+        </button>`;
+      }).join("");
+
+      bar.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderView();
+        });
+      });
+    }
+
+    function getFilteredItems() {
+      const q = searchQuery.trim().toLowerCase();
+      return state.items.filter(item => {
+        const matchesTab = activeTab !== "saved" || state.savedIds.includes(item.id);
+        const matchesCat = activeCategory === "all" || item.category === activeCategory;
+        const matchesSearch = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.summary.toLowerCase().includes(q) ||
+          item.body.toLowerCase().includes(q) ||
+          item.catLabel.toLowerCase().includes(q) ||
+          (item.source || "").toLowerCase().includes(q);
+        return matchesTab && matchesCat && matchesSearch;
+      });
+    }
+
+    function renderCardHtml(item, isHero = false) {
+      const isSaved = state.savedIds.includes(item.id);
+      const isRead = state.readIds.includes(item.id);
+      const freshHtml = item.isNew && !isRead ? `<span class="fresh-tag">YENİ</span>` : "";
+
+      if (isHero) {
+        return `
+          <article class="hero-card" data-id="${item.id}">
+            <div class="card-top-row">
+              <div class="tag-group">
+                <span class="cat-tag cat-${item.category}">★ ${item.catLabel}</span>
+                ${freshHtml}
+              </div>
+              <span class="read-time">${item.readTime}</span>
+            </div>
+            <h2 class="hero-title">${escapeHtml(item.title)}</h2>
+            <p class="hero-summary">${escapeHtml(item.summary)}</p>
+            <div class="card-footer-row">
+              <span>${escapeHtml(item.source)} · ${escapeHtml(item.date)}</span>
+              <button class="bookmark-btn ${isSaved ? "saved" : ""}" data-bookmark="${item.id}" aria-label="Kaydet">
+                ${isSaved ? "🔖" : "📑"}
+              </button>
+            </div>
+          </article>
+        `;
+      }
+
+      return `
+        <article class="news-card ${isRead ? "read" : ""}" data-id="${item.id}">
+          <div class="card-top-row">
+            <div class="tag-group">
+              <span class="cat-tag cat-${item.category}">${item.catLabel}</span>
+              ${freshHtml}
+            </div>
+            <span class="read-time">${isRead ? "✓ Okundu · " : ""}${item.readTime}</span>
+          </div>
+          <h3 class="news-title">${escapeHtml(item.title)}</h3>
+          <p class="news-excerpt">${escapeHtml(item.summary)}</p>
+          <div class="card-footer-row">
+            <span>${escapeHtml(item.source)} · ${escapeHtml(item.date)}</span>
+            <button class="bookmark-btn ${isSaved ? "saved" : ""}" data-bookmark="${item.id}" aria-label="Kaydet">
+              ${isSaved ? "🔖" : "📑"}
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderStatsView() {
+      const total = state.items.length;
+      const savedCount = state.savedIds.length;
+      const readCount = state.readIds.length;
+      const notifState = ("Notification" in window) ? Notification.permission : "unsupported";
+
+      const byCat = [
+        { id: "arkeoloji", label: "Arkeoloji" },
+        { id: "tarih", label: "Tarih" },
+        { id: "bilim", label: "Bilim" },
+        { id: "teknoloji", label: "Mobil & App" },
+        { id: "kultur", label: "Müzik & Sinema" }
+      ].map(c => ({
+        ...c,
+        count: state.items.filter(i => i.category === c.id).length
+      }));
+
+      return `
+        <div class="section-meta">
+          <span>Canlı Akış & Okuma Özeti</span>
+          <span class="pill-badge">15 dk Oto-Sync</span>
+        </div>
+
+        <div class="news-list">
+          <div class="news-card" style="cursor:default;">
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; text-align:center;">
+              <div>
+                <div style="font-size:20px; font-weight:800; color:var(--accent);">${total}</div>
+                <div style="font-size:11px; color:var(--text-secondary);">Toplam Kart</div>
+              </div>
+              <div>
+                <div style="font-size:20px; font-weight:800; color:var(--success);">${readCount}</div>
+                <div style="font-size:11px; color:var(--text-secondary);">Okunan</div>
+              </div>
+              <div>
+                <div style="font-size:20px; font-weight:800; color:#fbbf24;">${savedCount}</div>
+                <div style="font-size:11px; color:var(--text-secondary);">Kaydedilen</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="news-card" style="cursor:default;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:13.5px;">Tarayıcı / Cihaz Bildirimi</strong>
+              <span class="pill-badge">${notifState}</span>
+            </div>
+            <p style="margin:0 0 10px; font-size:12.5px; color:var(--text-secondary);">
+              Yeni haberler geldiğinde bildirim almak için izni aktif tutabilirsin.
+            </p>
+            <button class="btn btn-primary" id="briefNotifBtn" style="width:100%;">🔔 Bildirim İzni Ayarla</button>
+          </div>
+
+          <div class="news-card" style="cursor:default;">
+            <h3 class="news-title" style="margin-bottom:10px;">Alan Dağılımı</h3>
+            ${byCat.map(row => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border-subtle); font-size:13px;">
+                <span>${row.label}</span>
+                <span class="pill-badge">${row.count} içerik</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="sheet-actions" style="margin-top:4px; border-top:none; padding-top:0;">
+            <button class="btn btn-secondary" id="forceSyncBtn">Şimdi Çek</button>
+            <button class="btn btn-secondary" id="resetDemoBtn">Sıfırla</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderView() {
+      const container = document.getElementById("feedScroll");
+
+      if (activeTab === "brief") {
+        container.innerHTML = renderStatsView();
+        const bNotif = document.getElementById("briefNotifBtn");
+        const fSync = document.getElementById("forceSyncBtn");
+        const rBtn = document.getElementById("resetDemoBtn");
+        if (bNotif) bNotif.addEventListener("click", requestNotificationPermission);
+        if (fSync) fSync.addEventListener("click", () => syncLiveFeeds(true));
+        if (rBtn) {
+          rBtn.addEventListener("click", () => {
+            state = {
+              items: [...INITIAL_ITEMS],
+              savedIds: [],
+              readIds: [],
+              lastSync: null,
+              lastSourceStatus: "Sıfırlandı",
+              newCount: 0
+            };
+            saveState();
+            renderView();
+            showToast("Akış sıfırlandı");
+          });
+        }
+        return;
+      }
+
+      const items = getFilteredItems();
+      const label = activeTab === "saved" ? "Kaydedilenler" : "Gündem Akışı";
+      const syncBannerHtml = activeTab === "feed" ? `
+        <div class="sync-banner">
+          <span>
+            <span class="sync-dot ${isSyncing ? "syncing" : ""}"></span>
+            ${isSyncing ? "Canlı kaynaklar taranıyor..." : escapeHtml(state.lastSourceStatus || "Canlı akış hazır")}
+          </span>
+          ${state.newCount > 0 ? `<span class="new-pill">+${state.newCount} YENİ</span>` : ""}
+        </div>
+      ` : "";
+
+      if (!items.length) {
+        container.innerHTML = `
+          ${syncBannerHtml}
+          <div class="empty-state">
+            <div class="emoji">🛰️</div>
+            <div style="font-weight:700; font-size:15px; color:var(--text-primary); margin-bottom:6px;">
+              Eşleşen içerik bulunamadı
+            </div>
+            <div style="font-size:13px;">
+              Arama kelimesini değiştirebilir, kategoriyi "Tümü" yapabilir veya sağ üstteki <b>＋</b> ile yeni not ekleyebilirsin.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const showHero = activeTab === "feed" && activeCategory === "all" && !searchQuery.trim() && items.length > 1;
+      const heroHtml = showHero ? renderCardHtml(items[0], true) : "";
+      const restItems = showHero ? items.slice(1) : items;
+
+      container.innerHTML = `
+        ${syncBannerHtml}
+        <div class="section-meta">
+          <span>${label}</span>
+          <span class="pill-badge">${items.length} içerik</span>
+        </div>
+        ${heroHtml}
+        <div class="news-list">
+          ${restItems.map(item => renderCardHtml(item, false)).join("")}
+        </div>
+      `;
+
+      container.querySelectorAll("[data-id]").forEach(card => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("[data-bookmark]")) return;
+          openDetail(card.dataset.id);
+        });
+      });
+
+      container.querySelectorAll("[data-bookmark]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleBookmark(btn.dataset.bookmark);
+        });
+      });
+    }
+
+    function toggleBookmark(id) {
+      const idx = state.savedIds.indexOf(id);
+      if (idx === -1) {
+        state.savedIds.push(id);
+        showToast("Kaydedilenlere eklendi");
+      } else {
+        state.savedIds.splice(idx, 1);
+        showToast("Kaydedilenlerden çıkarıldı");
+      }
+      saveState();
+      renderView();
+      if (currentModalItemId === id) {
+        openDetail(id, false);
+      }
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Özet panoya kopyalandı");
+      } catch (_) {
+        showToast("Kopyalama desteklenmiyor");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openDetail(id, markRead = true) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      currentModalItemId = id;
+
+      let changed = false;
+      if (item.isNew) {
+        item.isNew = false;
+        state.newCount = Math.max(0, (state.newCount || 1) - 1);
+        changed = true;
+      }
+      if (markRead && !state.readIds.includes(id)) {
+        state.readIds.push(id);
+        changed = true;
+      }
+      if (changed) saveState();
+
+      const isSaved = state.savedIds.includes(id);
+      const hasValidLink = item.link && /^https?:\/\//i.test(item.link);
+      const modalBody = document.getElementById("detailContent");
+
+      modalBody.innerHTML = `
+        <div class="card-top-row" style="margin-bottom:4px;">
+          <span class="cat-tag cat-${item.category}">${item.catLabel}</span>
+          <span class="read-time">${item.readTime}</span>
+        </div>
+        <h2 class="sheet-title">${escapeHtml(item.title)}</h2>
+        <div class="sheet-meta">
+          <span>Kaynak: ${escapeHtml(item.source)}</span>
+          <span>•</span>
+          <span>${escapeHtml(item.date)}</span>
+        </div>
+        <p style="font-weight:600; color:#f8fafc; margin-top:0;">${escapeHtml(item.summary)}</p>
+        <p style="margin-bottom:0;">${escapeHtml(item.body)}</p>
+        <div class="sheet-actions">
+          <button class="btn btn-secondary" id="modalSaveBtn">${isSaved ? "🔖 Kaydedildi" : "📑 Kaydet"}</button>
+          ${hasValidLink
+            ? `<a class="btn btn-primary" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Kaynağa Git ↗</a>`
+            : `<button class="btn btn-primary" id="modalShareBtn">Paylaş</button>`
+          }
+        </div>
+      `;
+
+      document.getElementById("modalSaveBtn").addEventListener("click", () => toggleBookmark(id));
+      const shareBtn = document.getElementById("modalShareBtn");
+      if (shareBtn) {
+        shareBtn.addEventListener("click", async () => {
+          const shareText = `${item.title} (${item.catLabel})\n\n${item.summary}`;
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: item.title, text: shareText });
+              return;
+            } catch (_) {}
+          }
+          copyTextFallback(shareText);
+        });
+      }
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function closeDetail() {
+      currentModalItemId = null;
+      document.getElementById("detailModal").classList.remove("open");
+      renderView();
+    }
+
+    function openFormModal() {
+      document.getElementById("formModal").classList.add("open");
+    }
+
+    function closeFormModal() {
+      document.getElementById("formModal").classList.remove("open");
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      clearSearchBtn.classList.toggle("visible", searchQuery.length > 0);
+      renderView();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      clearSearchBtn.classList.remove("visible");
+      renderView();
+      searchInput.focus();
+    });
+
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n === btn));
+        renderView();
+        document.getElementById("feedScroll").scrollTop = 0;
+      });
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => syncLiveFeeds(true));
+    document.getElementById("notifBtn").addEventListener("click", requestNotificationPermission);
+    document.getElementById("addNoteBtn").addEventListener("click", openFormModal);
+    document.getElementById("cancelFormBtn").addEventListener("click", closeFormModal);
+    document.getElementById("closeFormHandle").addEventListener("click", closeFormModal);
+    document.getElementById("closeDetailHandle").addEventListener("click", closeDetail);
+
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") closeDetail();
+    });
+    document.getElementById("formModal").addEventListener("click", (e) => {
+      if (e.target.id === "formModal") closeFormModal();
+    });
+
+    document.getElementById("customItemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cat = document.getElementById("itemCategory").value;
+      const catObj = CATEGORIES.find(c => c.id === cat) || { label: "Genel" };
+      const title = document.getElementById("itemTitle").value.trim();
+      const summary = document.getElementById("itemSummary").value.trim();
+      if (!title || !summary) return;
+
+      const newItem = {
+        id: "custom-" + Date.now(),
+        category: cat,
+        catLabel: catObj.label,
+        title,
+        summary,
+        body: summary,
+        source: "Kişisel Not",
+        readTime: estimateReadTime(summary),
+        date: "Şimdi",
+        link: "",
+        isNew: false
+      };
+
+      state.items.unshift(newItem);
+      saveState();
+      e.target.reset();
+      closeFormModal();
+      activeTab = "feed";
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.tab === "feed"));
+      renderView();
+      showToast("Yeni içerik akışa eklendi");
+    });
+
+    renderCategories();
+    updateSavedBadge();
+    updateNotifButton();
+    updateHeaderStatus();
+    renderView();
+    syncLiveFeeds(false);
+    setInterval(() => syncLiveFeeds(false), AUTO_REFRESH_MS);
+  </script>
+</body>
+</html>
