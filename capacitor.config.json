@@ -1,0 +1,14 @@
+{
+  "appId": "com.fikret.pulsefeed",
+  "appName": "PulseFeed",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#0b0f17"
+  }
+}
