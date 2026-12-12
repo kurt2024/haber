@@ -1,0 +1,372 @@
+name: Build PulseFeed EcoAlert Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Capacitor dependencies
+        run: npm install
+
+      - name: Initialize Android platform and sync web assets
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Inject Battery-Friendly PulseFeed Monitor Service
+        run: |
+          PKG_DIR="android/app/src/main/java/com/fikret/pulsefeed"
+          mkdir -p "$PKG_DIR"
+
+          cat << 'EOF' > "$PKG_DIR/PulseFeedMonitorService.java"
+          package com.fikret.pulsefeed;
+
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.app.Service;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.content.pm.ServiceInfo;
+          import android.os.Build;
+          import android.os.Handler;
+          import android.os.IBinder;
+          import android.os.Looper;
+          import android.os.PowerManager;
+          import androidx.core.app.NotificationCompat;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.io.BufferedReader;
+          import java.io.InputStreamReader;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.net.URLEncoder;
+          import java.util.HashSet;
+          import java.util.Set;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+
+          public class PulseFeedMonitorService extends Service {
+              public static final String CHANNEL_BG = "pulsefeed_bg_sync";
+              public static final String CHANNEL_NEWS = "pulsefeed_news_alerts";
+              public static final String PREFS_NAME = "PulseFeedBgPrefs";
+
+              private static final String[] FEEDS = new String[] {
+                  "https://arkeofili.com/feed/",
+                  "https://evrimagaci.org/rss.xml",
+                  "https://www.androidauthority.com/feed/",
+                  "https://www.indiewire.com/feed/"
+              };
+
+              private final Handler handler = new Handler(Looper.getMainLooper());
+              private final ExecutorService executor = Executors.newSingleThreadExecutor();
+              private boolean running = false;
+              private long intervalMs = 300000L; // Varsayılan: 5 dakika
+
+              private final Runnable checkTask = new Runnable() {
+                  @Override
+                  public void run() {
+                      if (!running) return;
+                      executor.execute(() -> pollFeeds());
+                      handler.postDelayed(this, intervalMs);
+                  }
+              };
+
+              @Override
+              public void onCreate() {
+                  super.onCreate();
+                  createChannels();
+              }
+
+              @Override
+              public int onStartCommand(Intent intent, int flags, int startId) {
+                  if (intent != null && "STOP".equals(intent.getAction())) {
+                      stopServiceCleanly();
+                      return START_NOT_STICKY;
+                  }
+
+                  SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                  intervalMs = Math.max(180000L, prefs.getLong("interval_ms", 300000L));
+                  int mins = (int) (intervalMs / 60000L);
+
+                  Notification statusNotif = buildStatusNotification("Pil dostu akış takibi (her " + mins + " dk)");
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      startForeground(2001, statusNotif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+                  } else {
+                      startForeground(2001, statusNotif);
+                  }
+
+                  handler.removeCallbacks(checkTask);
+                  running = true;
+                  handler.post(checkTask);
+                  return START_STICKY;
+              }
+
+              private void stopServiceCleanly() {
+                  running = false;
+                  handler.removeCallbacks(checkTask);
+                  stopForeground(true);
+                  stopSelf();
+              }
+
+              private void pollFeeds() {
+                  PowerManager.WakeLock shortLock = null;
+                  try {
+                      PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                      if (pm != null) {
+                          shortLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PulseFeed::ShortSyncLock");
+                          shortLock.acquire(15000L);
+                      }
+
+                      SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                      Set<String> seenTitles = new HashSet<>(prefs.getStringSet("seen_titles", new HashSet<String>()));
+                      int newFound = 0;
+                      String sampleTitle = "";
+
+                      for (String rss : FEEDS) {
+                          String apiUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + URLEncoder.encode(rss, "UTF-8");
+                          String raw = httpGet(apiUrl);
+                          JSONObject obj = new JSONObject(raw);
+                          JSONArray items = obj.optJSONArray("items");
+                          if (items == null) continue;
+
+                          for (int i = 0; i < Math.min(2, items.length()); i++) {
+                              JSONObject it = items.optJSONObject(i);
+                              if (it == null) continue;
+                              String title = it.optString("title", "").replaceAll("<[^>]*>", "").trim();
+                              if (title.length() < 5) continue;
+                              String key = title.toLowerCase();
+                              if (!seenTitles.contains(key)) {
+                                  seenTitles.add(key);
+                                  newFound++;
+                                  if (sampleTitle.isEmpty()) sampleTitle = title;
+                              }
+                          }
+                      }
+
+                      if (newFound > 0) {
+                          Set<String> trimmed = new HashSet<>();
+                          int c = 0;
+                          for (String s : seenTitles) {
+                              trimmed.add(s);
+                              if (++c >= 120) break;
+                          }
+                          int prevPending = prefs.getInt("pending_news_count", 0);
+                          prefs.edit()
+                              .putStringSet("seen_titles", trimmed)
+                              .putInt("pending_news_count", prevPending + newFound)
+                              .putString("last_news_title", sampleTitle)
+                              .apply();
+
+                          String body = newFound > 1
+                              ? (newFound + " yeni içerik eklendi: " + sampleTitle)
+                              : sampleTitle;
+                          notifyNewContent("PulseFeed · Yeni İçerik", body, (int) (System.currentTimeMillis() % 100000) + 3000);
+                      }
+                  } catch (Exception ignored) {
+                  } finally {
+                      if (shortLock != null && shortLock.isHeld()) {
+                          shortLock.release();
+                      }
+                  }
+              }
+
+              private String httpGet(String urlStr) throws Exception {
+                  URL url = new URL(urlStr);
+                  HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                  conn.setConnectTimeout(6500);
+                  conn.setReadTimeout(6500);
+                  conn.setRequestProperty("User-Agent", "PulseFeedAndroid/1.2");
+                  BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                  StringBuilder sb = new StringBuilder();
+                  String line;
+                  while ((line = br.readLine()) != null) sb.append(line);
+                  br.close();
+                  return sb.toString();
+              }
+
+              private void createChannels() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationManager nm = getSystemService(NotificationManager.class);
+                      if (nm == null) return;
+
+                      NotificationChannel bgChan = new NotificationChannel(
+                          CHANNEL_BG, "Pil Dostu Akış Senkronizasyonu", NotificationManager.IMPORTANCE_LOW
+                      );
+                      nm.createNotificationChannel(bgChan);
+
+                      NotificationChannel newsChan = new NotificationChannel(
+                          CHANNEL_NEWS, "Yeni Haber & İçerik Bildirimleri", NotificationManager.IMPORTANCE_DEFAULT
+                      );
+                      newsChan.enableVibration(true);
+                      nm.createNotificationChannel(newsChan);
+                  }
+              }
+
+              private Notification buildStatusNotification(String text) {
+                  Intent intent = new Intent(this, MainActivity.class);
+                  PendingIntent pi = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE);
+                  return new NotificationCompat.Builder(this, CHANNEL_BG)
+                      .setContentTitle("PulseFeed Aktif")
+                      .setContentText(text)
+                      .setSmallIcon(android.R.drawable.ic_dialog_info)
+                      .setContentIntent(pi)
+                      .setOngoing(true)
+                      .build();
+              }
+
+              private void notifyNewContent(String title, String body, int id) {
+                  NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (nm == null) return;
+                  Intent intent = new Intent(this, MainActivity.class);
+                  PendingIntent pi = PendingIntent.getActivity(this, id, intent, PendingIntent.FLAG_IMMUTABLE);
+                  Notification notif = new NotificationCompat.Builder(this, CHANNEL_NEWS)
+                      .setContentTitle(title)
+                      .setContentText(body)
+                      .setSmallIcon(android.R.drawable.ic_dialog_info)
+                      .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                      .setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE)
+                      .setAutoCancel(true)
+                      .setContentIntent(pi)
+                      .build();
+                  nm.notify(id, notif);
+              }
+
+              @Override
+              public void onDestroy() {
+                  running = false;
+                  handler.removeCallbacks(checkTask);
+                  super.onDestroy();
+              }
+
+              @Override
+              public IBinder onBind(Intent intent) {
+                  return null;
+              }
+          }
+          EOF
+
+          cat << 'EOF' > "$PKG_DIR/MainActivity.java"
+          package com.fikret.pulsefeed;
+
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import com.getcapacitor.BridgeActivity;
+          import java.util.Arrays;
+          import java.util.HashSet;
+          import org.json.JSONArray;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  if (this.bridge != null && this.bridge.getWebView() != null) {
+                      this.bridge.getWebView().addJavascriptInterface(new PulseNativeBridge(), "PulseNative");
+                  }
+              }
+
+              public class PulseNativeBridge {
+                  @JavascriptInterface
+                  public void syncBgConfig(String seenTitlesJson, boolean enableService, long intervalMs) {
+                      SharedPreferences prefs = getSharedPreferences(PulseFeedMonitorService.PREFS_NAME, MODE_PRIVATE);
+                      HashSet<String> set = new HashSet<>();
+                      try {
+                          JSONArray arr = new JSONArray(seenTitlesJson);
+                          for (int i = 0; i < arr.length(); i++) {
+                              String t = arr.optString(i, "").trim().toLowerCase();
+                              if (!t.isEmpty()) set.add(t);
+                          }
+                      } catch (Exception ignored) {}
+
+                      prefs.edit()
+                          .putStringSet("seen_titles", set)
+                          .putLong("interval_ms", Math.max(180000L, intervalMs))
+                          .putInt("pending_news_count", 0)
+                          .apply();
+
+                      Intent svc = new Intent(MainActivity.this, PulseFeedMonitorService.class);
+                      if (enableService) {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                              startForegroundService(svc);
+                          } else {
+                              startService(svc);
+                          }
+                      } else {
+                          svc.setAction("STOP");
+                          startService(svc);
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public int consumePendingCount() {
+                      SharedPreferences prefs = getSharedPreferences(PulseFeedMonitorService.PREFS_NAME, MODE_PRIVATE);
+                      int c = prefs.getInt("pending_news_count", 0);
+                      prefs.edit().putInt("pending_news_count", 0).apply();
+                      return c;
+                  }
+              }
+          }
+          EOF
+
+      - name: Configure AndroidManifest permissions and service
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          for PERM in \
+            "android.permission.INTERNET" \
+            "android.permission.POST_NOTIFICATIONS" \
+            "android.permission.VIBRATE" \
+            "android.permission.WAKE_LOCK" \
+            "android.permission.FOREGROUND_SERVICE" \
+            "android.permission.FOREGROUND_SERVICE_DATA_SYNC"; do
+            if ! grep -q "$PERM" "$MANIFEST"; then
+              sed -i "s|<application|<uses-permission android:name=\"$PERM\" />\n    <application|" "$MANIFEST"
+            fi
+          done
+
+          if ! grep -q "android:usesCleartextTraffic" "$MANIFEST"; then
+            sed -i 's/<application/<application android:usesCleartextTraffic="true"/' "$MANIFEST"
+          fi
+
+          if ! grep -q "PulseFeedMonitorService" "$MANIFEST"; then
+            sed -i 's|</application>|    <service android:name=".PulseFeedMonitorService" android:enabled="true" android:exported="false" android:foregroundServiceType="dataSync" />\n    </application>|' "$MANIFEST"
+          fi
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x android/gradlew
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulseFeed-EcoAlert-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
