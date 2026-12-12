@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>PulseFeed — Kültür, Bilim & Teknoloji</title>
+  <style>
+    :root {
+      --bg-app: #0b0f17;
+      --bg-surface: #131a26;
+      --bg-surface-2: #1a2334;
+      --bg-glass: rgba(11, 15, 23, 0.88);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --success: #22c55e;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --nav-height: 66px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", Inter, sans-serif;
+      user-select: none;
+    }
+
+    .device-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-app);
+      box-shadow: 0 0 0 1px var(--border-subtle);
+      overflow: hidden;
+    }
+
+    @media (min-width: 540px) and (min-height: 760px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top, #172236 0%, #06090f 75%);
+        padding: 14px;
+      }
+      .device-shell {
+        height: min(920px, calc(100dvh - 28px));
+        aspect-ratio: 9 / 19.5;
+        width: auto;
+        max-width: 100%;
+        border-radius: 34px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    header.app-header {
+      padding: calc(var(--safe-top) + 12px) 16px 10px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #ec4899);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #070b12;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .icon-btn.notif-on {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 39px;
+      padding: 0 36px;
+      border-radius: 13px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      background: var(--bg-surface-2);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 14px;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 15px;
+      cursor: pointer;
+      display: none;
+      place-items: center;
+    }
+
+    .clear-search.visible {
+      display: grid;
+    }
+
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-app);
+      flex-shrink: 0;
+    }
+
+    .category-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    main.feed-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 24px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sync-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .new-pill {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .section-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 11px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .pill-badge {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .news-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      cursor: pointer;
+    }
+
+    .news-card.read {
+      opacity: 0.78;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cat-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: #bae6fd;
+    }
+
+    .news-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      line-height: 1.38;
+      margin: 0 0 6px;
+    }
+
+    .news-excerpt {
+      font-size: 12.8px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+      margin: 0 0 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .bookmark-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .bookmark-btn.saved {
+      color: #fbbf24;
+    }
+
+    .freq-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .freq-btn {
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .freq-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #e0f2fe;
+    }
+
+    .btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06101a;
+      border-color: transparent;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+    }
+
+    nav.bottom-nav {
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 85dvh;
+      background: var(--bg-surface);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 18px 20px 24px;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + var(--safe-bottom) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+      max-width: 90%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="device-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo">P</div>
+          <div style="min-width:0;">
+            <div class="brand-title">PulseFeed</div>
+            <div class="brand-sub" id="statusSub">Pil dostu gündem akışı</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="notifBtn" title="Bildirim İzni">🔔</button>
+          <button class="icon-btn" id="refreshBtn" title="Şimdi Güncelle">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="searchInput" placeholder="Arkeoloji, tarih, bilim, mobil, sinema ara..." autocomplete="off" />
+        <button class="clear-search" id="clearSearchBtn">✕</button>
+      </div>
+    </header>
+
+    <div class="category-bar" id="categoryBar"></div>
+    <main class="feed-scroll" id="feedScroll"></main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="feed">
+        <span style="font-size:19px;">📰</span>
+        <span>Akış</span>
+      </button>
+      <button class="nav-item" data-tab="saved">
+        <span style="font-size:19px;">🔖</span>
+        <span>Kaydedilen</span>
+      </button>
+      <button class="nav-item" data-tab="brief">
+        <span style="font-size:19px;">🔋</span>
+        <span>Pil & Bildirim</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal">
+    <div class="sheet" id="detailContent"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "pulsefeed_eco_v1";
+    const CATEGORIES = [
+      { id: "all", label: "Tümü", icon: "✨" },
+      { id: "arkeoloji", label: "Arkeoloji", icon: "🏺" },
+      { id: "tarih", label: "Tarih", icon: "📜" },
+      { id: "bilim", label: "Bilim", icon: "🔬" },
+      { id: "teknoloji", label: "Mobil & App", icon: "📱" },
+      { id: "kultur", label: "Müzik & Sinema", icon: "🎬" }
+    ];
+
+    const FEED_SOURCES = [
+      { category: "arkeoloji", catLabel: "Arkeoloji", source: "Arkeofili", rssUrl: "https://arkeofili.com/feed/" },
+      { category: "bilim", catLabel: "Bilim", source: "Evrim Ağacı", rssUrl: "https://evrimagaci.org/rss.xml" },
+      { category: "teknoloji", catLabel: "Mobil & App", source: "Android Authority", rssUrl: "https://www.androidauthority.com/feed/" },
+      { category: "kultur", catLabel: "Müzik & Sinema", source: "IndieWire", rssUrl: "https://www.indiewire.com/feed/" }
+    ];
+
+    const INITIAL_ITEMS = [
+      {
+        id: "pf-1",
+        category: "arkeoloji",
+        catLabel: "Arkeoloji",
+        title: "Anadolu ve Akdeniz Kazılarında Dijital Belgeleme ve Koruma",
+        summary: "Saha çalışmalarında katman analizi ve koruma öncelikleri birlikte yürütülüyor.",
+        body: "Kazı alanlarında belgeleme ve koruma adımlarının eşzamanlı ilerlemesi, mimari ve taşınabilir buluntuların uzun ömürlü korunmasını destekler.",
+        source: "Saha Özeti",
+        date: "Bugün",
+        link: "https://arkeofili.com/",
+        isNew: false
+      },
+      {
+        id: "pf-2",
+        category: "bilim",
+        catLabel: "Bilim",
+        title: "Hücresel Enerji Verimliliği ve Metabolik Denge",
+        summary: "Hücresel enerji yolakları değişen koşullara göre esnek biçimde yanıt verir.",
+        body: "Glikoliz, sitrik asit döngüsü ve oksidatif fosforilasyon süreçleri enerji ihtiyacına göre düzenlenir.",
+        source: "Bilim Notu",
+        date: "Bugün",
+        link: "https://evrimagaci.org/",
+        isNew: false
+      },
+      {
+        id: "pf-3",
+        category: "teknoloji",
+        catLabel: "Mobil & App",
+        title: "Android Uygulamalarda Düşük Pil Tüketimli Arka Plan Tasarımı",
+        summary: "Kısa uyanma pencereleri ve akıllı zamanlamalar pil ömrünü korur.",
+        body: "Sürekli açık tutulan döngüler yerine ihtiyaç duyulduğunda çalışan servisler ve otomatik durdurma kuralları batarya tüketimini azaltır.",
+        source: "Mobil Not",
+        date: "Bugün",
+        link: "https://www.androidauthority.com/",
+        isNew: false
+      }
+    ];
+
+    let state = loadState();
+    let activeCategory = "all";
+    let activeTab = "feed";
+    let searchQuery = "";
+    let isSyncing = false;
+    let notifGranted = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            items: Array.isArray(p.items) && p.items.length ? p.items : [...INITIAL_ITEMS],
+            savedIds: Array.isArray(p.savedIds) ? p.savedIds : [],
+            readIds: Array.isArray(p.readIds) ? p.readIds : [],
+            bgEnabled: typeof p.bgEnabled === "boolean" ? p.bgEnabled : true,
+            bgIntervalMin: [3, 5, 15].includes(p.bgIntervalMin) ? p.bgIntervalMin : 5,
+            newCount: typeof p.newCount === "number" ? p.newCount : 0
+          };
+        }
+      } catch (_) {}
+      return {
+        items: [...INITIAL_ITEMS],
+        savedIds: [],
+        readIds: [],
+        bgEnabled: true,
+        bgIntervalMin: 5,
+        newCount: 0
+      };
+    }
+
+    function getCapNotif() {
+      return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications
+        ? window.Capacitor.Plugins.LocalNotifications
+        : null;
+    }
+
+    function syncPulseNativeService() {
+      const seenTitles = state.items.slice(0, 60).map(i => i.title);
+      const intervalMs = (state.bgIntervalMin || 5) * 60 * 1000;
+      if (window.PulseNative && typeof window.PulseNative.syncBgConfig === "function") {
+        try {
+          window.PulseNative.syncBgConfig(JSON.stringify(seenTitles), Boolean(state.bgEnabled), intervalMs);
+        } catch (_) {}
+      }
+    }
+
+    function pullPulseNativePending() {
+      if (window.PulseNative && typeof window.PulseNative.consumePendingCount === "function") {
+        try {
+          const extra = window.PulseNative.consumePendingCount();
+          if (extra > 0) {
+            state.newCount = (state.newCount || 0) + extra;
+            saveState(false);
+          }
+        } catch (_) {}
+      }
+    }
+
+    function saveState(pushNative = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+      if (pushNative) syncPulseNativeService();
+      updateNotifUi();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    async function sendAlert(title, body) {
+      const capNotif = getCapNotif();
+      if (capNotif) {
+        try {
+          await capNotif.schedule({
+            notifications: [{
+              id: Math.floor(Date.now() % 2000000000),
+              title,
+              body,
+              schedule: { at: new Date(Date.now() + 200) }
+            }]
+          });
+          return;
+        } catch (_) {}
+      }
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body }); } catch (_) {}
+      }
+    }
+
+    async function askNotifPermission() {
+      const capNotif = getCapNotif();
+      if (capNotif) {
+        try {
+          const r = await capNotif.requestPermissions();
+          notifGranted = r.display === "granted";
+          updateNotifUi();
+          if (notifGranted) {
+            await sendAlert("PulseFeed Bildirimleri Açık", "Yeni içeriklerde pil dostu bildirim alacaksınız.");
+            showToast("Telefon bildirimleri aktif");
+          }
+          return;
+        } catch (_) {}
+      }
+      if ("Notification" in window) {
+        const p = await Notification.requestPermission();
+        notifGranted = p === "granted";
+        updateNotifUi();
+        showToast(notifGranted ? "Bildirimler açıldı" : "İzin verilmedi");
+      }
+    }
+
+    function updateNotifUi() {
+      const btn = document.getElementById("notifBtn");
+      const ok = notifGranted || ("Notification" in window && Notification.permission === "granted");
+      btn.classList.toggle("notif-on", ok);
+      document.getElementById("statusSub").textContent =
+        state.bgEnabled ? `Pil dostu takip: her ${state.bgIntervalMin} dk` : "Arka plan takibi kapalı";
+    }
+
+    function stripHtml(s = "") {
+      const d = document.createElement("div");
+      d.innerHTML = s;
+      return (d.textContent || "").replace(/\s+/g, " ").trim();
+    }
+
+    async function fetchSource(src) {
+      try {
+        const r = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(src.rssUrl));
+        if (!r.ok) return [];
+        const j = await r.json();
+        if (!Array.isArray(j.items)) return [];
+        return j.items.slice(0, 3).map(entry => {
+          const title = stripHtml(entry.title || "");
+          const body = stripHtml(entry.description || entry.content || title);
+          return {
+            id: src.category + "-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 36),
+            category: src.category,
+            catLabel: src.catLabel,
+            title,
+            summary: body.slice(0, 150) + (body.length > 150 ? "..." : ""),
+            body,
+            source: src.source,
+            date: "Güncel",
+            link: entry.link || "",
+            isNew: true
+          };
+        }).filter(x => x.title.length > 4);
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function syncFeeds(manual = false) {
+      if (isSyncing) return;
+      isSyncing = true;
+      document.getElementById("refreshBtn").classList.add("spinning");
+
+      const all = (await Promise.all(FEED_SOURCES.map(fetchSource))).flat();
+      const existing = new Set(state.items.map(i => i.title.toLowerCase()));
+      const added = [];
+      for (const it of all) {
+        const k = it.title.toLowerCase();
+        if (!existing.has(k)) {
+          existing.add(k);
+          added.push(it);
+        }
+      }
+
+      if (added.length) {
+        state.items = [...added, ...state.items].slice(0, 50);
+        state.newCount = (state.newCount || 0) + added.length;
+        await sendAlert("PulseFeed · Yeni İçerik", added[0].title);
+      }
+
+      isSyncing = false;
+      document.getElementById("refreshBtn").classList.remove("spinning");
+      saveState(true);
+      render();
+      if (manual) showToast(added.length ? `${added.length} yeni içerik eklendi` : "Akış güncel");
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = CATEGORIES.map(c =>
+        `<button class="chip ${c.id === activeCategory ? "active" : ""}" data-cat="${c.id}">${c.icon} ${c.label}</button>`
+      ).join("");
+      bar.querySelectorAll(".chip").forEach(b => {
+        b.addEventListener("click", () => {
+          activeCategory = b.dataset.cat;
+          renderCategories();
+          render();
+        });
+      });
+    }
+
+    function render() {
+      const main = document.getElementById("feedScroll");
+      if (activeTab === "brief") {
+        main.innerHTML = `
+          <div class="news-card" style="cursor:default;">
+            <h3 class="news-title">Pil Dostu Arka Plan Kontrolü</h3>
+            <p class="news-excerpt" style="-webkit-line-clamp:unset;">
+              Ekran kapalıyken kısa uyanma pencereleriyle yeni içerik kontrolü yapar. İş bittiğinde servis durur.
+            </p>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <button class="btn ${state.bgEnabled ? "btn-primary" : "btn-secondary"}" id="toggleBgServiceBtn">
+                ${state.bgEnabled ? "Arka Plan Takibi: Açık" : "Arka Plan Takibi: Kapalı"}
+              </button>
+              <button class="btn btn-secondary" id="testPulseNotifBtn">🔔 Test</button>
+            </div>
+            <div class="freq-bar">
+              ${[3, 5, 15].map(m =>
+                `<button class="freq-btn ${state.bgIntervalMin === m ? "active" : ""}" data-interval="${m}">${m} dk</button>`
+              ).join("")}
+            </div>
+          </div>
+        `;
+        document.getElementById("toggleBgServiceBtn").addEventListener("click", () => {
+          state.bgEnabled = !state.bgEnabled;
+          saveState(true);
+          render();
+          showToast(state.bgEnabled ? "Arka plan takibi açıldı" : "Arka plan takibi durduruldu");
+        });
+        document.getElementById("testPulseNotifBtn").addEventListener("click", async () => {
+          await askNotifPermission();
+          await sendAlert("PulseFeed Bildirim Testi", "Telefon bildirim kanalı çalışıyor.");
+          showToast("Test bildirimi gönderildi");
+        });
+        main.querySelectorAll("[data-interval]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.bgIntervalMin = parseInt(btn.dataset.interval, 10) || 5;
+            saveState(true);
+            render();
+            showToast(`Kontrol aralığı ${state.bgIntervalMin} dk yapıldı`);
+          });
+        });
+        return;
+      }
+
+      const q = searchQuery.trim().toLowerCase();
+      const list = state.items.filter(item => {
+        const tabOk = activeTab !== "saved" || state.savedIds.includes(item.id);
+        const catOk = activeCategory === "all" || item.category === activeCategory;
+        const qOk = !q || item.title.toLowerCase().includes(q) || item.summary.toLowerCase().includes(q);
+        return tabOk && catOk && qOk;
+      });
+
+      main.innerHTML = `
+        <div class="sync-banner">
+          <span><span class="sync-dot"></span>${state.bgEnabled ? `Pil dostu mod (${state.bgIntervalMin} dk)` : "Manuel mod"}</span>
+          ${state.newCount > 0 ? `<span class="new-pill">+${state.newCount} YENİ</span>` : ""}
+        </div>
+        <div class="section-meta">
+          <span>${activeTab === "saved" ? "Kaydedilenler" : "Güncel Akış"}</span>
+          <span class="pill-badge">${list.length} içerik</span>
+        </div>
+        <div class="news-list">
+          ${list.map(it => {
+            const saved = state.savedIds.includes(it.id);
+            const read = state.readIds.includes(it.id);
+            return `
+              <article class="news-card ${read ? "read" : ""}" data-open="${it.id}">
+                <div class="card-top-row">
+                  <span class="cat-tag">${it.catLabel}</span>
+                  <span style="font-size:11px; color:var(--text-secondary);">${it.date}</span>
+                </div>
+                <h3 class="news-title">${it.title}</h3>
+                <p class="news-excerpt">${it.summary}</p>
+                <div class="card-footer-row">
+                  <span>${it.source}</span>
+                  <button class="bookmark-btn ${saved ? "saved" : ""}" data-save="${it.id}">${saved ? "🔖" : "📑"}</button>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      main.querySelectorAll("[data-open]").forEach(el => {
+        el.addEventListener("click", (e) => {
+          if (e.target.closest("[data-save]")) return;
+          const item = state.items.find(x => x.id === el.dataset.open);
+          if (!item) return;
+          if (!state.readIds.includes(item.id)) state.readIds.push(item.id);
+          item.isNew = false;
+          state.newCount = Math.max(0, (state.newCount || 1) - 1);
+          saveState(false);
+          document.getElementById("detailContent").innerHTML = `
+            <span class="cat-tag">${item.catLabel}</span>
+            <h2 style="margin:10px 0 8px; font-size:18px;">${item.title}</h2>
+            <p style="color:var(--text-secondary); line-height:1.6;">${item.body}</p>
+            <div style="display:flex; gap:8px; margin-top:16px;">
+              ${item.link ? `<a class="btn btn-primary" style="flex:1; text-decoration:none;" href="${item.link}" target="_blank" rel="noopener">Kaynağa Git ↗</a>` : ""}
+              <button class="btn btn-secondary" style="flex:1;" id="closeSheetBtn">Kapat</button>
+            </div>
+          `;
+          document.getElementById("closeSheetBtn").addEventListener("click", () => {
+            document.getElementById("detailModal").classList.remove("open");
+            render();
+          });
+          document.getElementById("detailModal").classList.add("open");
+        });
+      });
+
+      main.querySelectorAll("[data-save]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.save;
+          const idx = state.savedIds.indexOf(id);
+          if (idx === -1) state.savedIds.push(id);
+          else state.savedIds.splice(idx, 1);
+          saveState(false);
+          render();
+        });
+      });
+    }
+
+    document.querySelectorAll(".nav-item").forEach(b => {
+      b.addEventListener("click", () => {
+        activeTab = b.dataset.tab;
+        document.querySelectorAll(".nav-item").forEach(x => x.classList.toggle("active", x === b));
+        render();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      document.getElementById("clearSearchBtn").classList.toggle("visible", searchQuery.length > 0);
+      render();
+    });
+
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").classList.remove("visible");
+      render();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => syncFeeds(true));
+    document.getElementById("notifBtn").addEventListener("click", askNotifPermission);
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") {
+        e.target.classList.remove("open");
+        render();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        pullPulseNativePending();
+        render();
+      }
+    });
+
+    (async () => {
+      const capNotif = getCapNotif();
+      if (capNotif) {
+        try {
+          const p = await capNotif.checkPermissions();
+          notifGranted = p.display === "granted";
+        } catch (_) {}
+      }
+      pullPulseNativePending();
+      updateNotifUi();
+      renderCategories();
+      render();
+      syncPulseNativeService();
+      await syncFeeds(false);
+    })();
+  </script>
+</body>
+</html>
